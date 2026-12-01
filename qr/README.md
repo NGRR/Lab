@@ -1,19 +1,28 @@
-# LAB / QR — redirecciones editables
+# LAB / QR — gestor de múltiples códigos estilizados
 
-**Estado: prototipo. No utilizar el QR para impresión definitiva mientras el acceso dependa de GitHub Pages.**
+Gestor editorial experimental para varios QR, con URL estable por identificador y destino editable en `qr/destinos.json`. El panel puede diseñar y guardar borradores locales y exportarlos como JSON; no escribe en GitHub desde el navegador para evitar gestionar tokens.
 
-## Producto 01 / Otrapersona
-- QR fijo: `https://ngrr.github.io/Lab/qr/01/`
-- Panel de consulta y descarga SVG: `https://ngrr.github.io/Lab/qr/`
-- Destino actual: `https://otrapersona-cl.github.io/escucha/`
+## URLs de entrada
 
-## Cambiar destino
-Editar el JSON `qr/destinos.json`, propiedad `destinations["01"].url`. Solo aceptar URL absoluta HTTPS. Hacer commit a `main`; GitHub Pages publicará el cambio. La página de redirección consulta el archivo en cada visita con `cache: no-store`. El destino puede tardar unos minutos en propagarse según cachés/CDN.
+- Código 01 (legado preservado): `https://ngrr.github.io/Lab/qr/01/`
+- Nuevos códigos: `https://ngrr.github.io/Lab/qr/r/?id=02`, `?id=03`, etc.
+- Panel: `https://ngrr.github.io/Lab/qr/`
 
-El panel es solo de consulta; no guarda cambios ni almacena tokens. La autorización para editar la configuración se gestiona en GitHub. También se puede actualizar a través de la integración GitHub de ChatGPT.
+**Nunca cambiar la URL codificada de un producto ya impreso.** Desactivar un código que está impreso lo dejará sin destino; preferir reasignar su URL si el receptor original deja de existir.
 
-## Límites de validez
-El QR **no cambia su contenido**, siempre incluye la URL de entrada. La dirección de destino sí cambia por configuración. GitHub Pages es estático: se hace `location.replace()` mediante JavaScript, no HTTP 302. Usuarios que bloquean JS deben abrir manualmente el acceso de respaldo. Si desaparece `ngrr.github.io`, los QR impresos apuntando a ese origen no pueden repararse con solo migrar el componente. Para material impreso de largo plazo, asignar un dominio controlado por la banda antes de crear la versión final del QR.
+## Gestionar
 
-## Ampliación
-Para otras obras o campañas: añadir `destinations["02"]` y crear `qr/02/index.html` que consulte su ID. Generar otro QR vectorial con la nueva URL. Mantener los identificadores de producto estables.
+1. Seleccionar o crear un QR. Editar nombre, URL HTTPS, estado, estilo de módulos, buscadores, colores y fondo; se guarda un borrador en el navegador (`localStorage`).
+2. Usar `Descargar destinos.json` y subir el archivo a `qr/destinos.json` en GitHub, o solicitar al asistente que aplique la configuración. **Los borradores locales no afectan la URL pública.**
+3. Tras el despliegue, escanear en al menos dos dispositivos el SVG/PNG final y validar destino e impresión.
+4. No se permite borrar desde la interfaz un QR que ya está publicado; puede desactivarse, aunque eso rompe temporalmente su acceso.
+
+## Diseño
+
+Motor `qr-code-styling` 1.5.0 con licencia MIT conservada en `qr/vendor/`, genera patrones QR auténticos (no imágenes simuladas), exportables en SVG y PNG. Nivel de corrección H, margen de 96 px sobre un QR de 960 px (zona despejada de al menos cuatro módulos en los tamaños habituales). La versión inicial 01 utiliza una estética editorial de tinta y papel.
+
+El panel alerta de bajo contraste entre módulos y fondo; no supone una certificación de lectura o ISO/IEC 15415. Antes de imprenta comprobar con equipos físicos. Se recomienda no usar una paleta invertida ni suprimir la zona de silencio.
+
+## Independencia de infraestructura
+
+Este proyecto se aloja en GitHub Pages. Cambiar el destino de un QR sí es posible; cambiar **su URL impresa** no. Si desaparece `ngrr.github.io`, los ejemplares que lleven esa dirección dejan de funcionar. Para una edición definitiva de larga duración, utilizar primero un dominio propio.

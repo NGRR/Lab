@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#101010"><title>LAB / QR — Redirección</title>
+<style>
+:root{font:16px/1.55 Arial,Helvetica,sans-serif;background:#101010;color:#f2eee7;color-scheme:dark}
+*{box-sizing:border-box}body{min-height:100dvh;margin:0;padding:28px;display:grid;place-items:center}
+main{max-width:480px;text-align:center}small{letter-spacing:.18em;color:#8fd0dd;font-size:11px}
+h1{font-size:clamp(33px,7vw,55px);letter-spacing:-.055em;font-weight:400;margin:8px 0}
+p{color:#b8b2a7;line-height:1.6}a{display:inline-block;padding:12px 18px;background:#8fd0dd;color:#101010;border-radius:5px;text-decoration:none}a[hidden]{display:none}
+</style></head>
+<body><main><small>NGRR / LAB QR</small><h1 id="title">Redirigiendo…</h1><p id="status" role="status">Consultando el destino actualizado.</p><a id="link" hidden>Continuar</a></main>
+<script>
+(async()=>{
+const title=document.getElementById('title'),status=document.getElementById('status'),link=document.getElementById('link');
+const id=new URLSearchParams(location.search).get('id')||'';
+if(!/^[0-9]{2,4}$/.test(id)){title.textContent='Código inválido';status.textContent='El identificador de QR no es válido.';return}
+try{
+ const response=await fetch('../destinos.json?v='+Date.now(),{cache:'no-store'});
+ if(!response.ok)throw new Error('No se pudo consultar el destino');
+ const config=await response.json();
+ const entry=config?.destinations?.[id];
+ if(!entry){title.textContent='Código no publicado';status.textContent='Este identificador todavía no tiene un destino público.';return}
+ title.textContent=entry.label||'QR '+id;
+ if(!entry.active){status.textContent='Este acceso se encuentra temporalmente desactivado.';return}
+ if(typeof entry.url!=='string')throw Error('Destino no configurado');
+ const url=new URL(entry.url);
+ if(url.protocol!=='https:')throw Error('Solo se permiten destinos HTTPS');
+ link.href=url.href;link.hidden=false;link.textContent='Abrir destino';
+ status.textContent='Abriendo…';
+ location.replace(url.href);
+}catch(error){title.textContent='Destino no disponible';status.textContent='No fue posible resolver el destino. Comprueba la configuración del QR.'}
+})();
+</script>
+</body></html>

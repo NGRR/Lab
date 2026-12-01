@@ -1,10 +1,21 @@
 {
-  "version": 1,
+  "version": 2,
   "destinations": {
     "01": {
       "label": "Otrapersona — disco 01",
       "url": "https://otrapersona-cl.github.io/escucha/",
-      "active": true
+      "active": true,
+      "style": {
+        "preset": "editorial",
+        "dots": "square",
+        "eyes": "square",
+        "pupils": "square",
+        "foreground": "#171717",
+        "finder": "#171717",
+        "background": "#fffaf1",
+        "gradient": false,
+        "gradientEnd": "#235965"
+      }
     }
   }
 }
