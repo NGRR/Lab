@@ -1,0 +1,45 @@
+{
+  "schema": "lab-qr-backup-v1",
+  "id": "01",
+  "label": "Otrapersona — disco 01",
+  "mode": "dynamic",
+  "backupBoth": true,
+  "active": true,
+  "sourceDirect": "https://otrapersona-cl.github.io/escucha/",
+  "sourceDynamic": "https://ngrr.github.io/Lab/qr/01/",
+  "style": {
+    "preset": "editorial",
+    "dots": "square",
+    "eyes": "square",
+    "pupils": "square",
+    "foreground": "#171717",
+    "finder": "#171717",
+    "background": "#fffaf1",
+    "gradient": false,
+    "gradientEnd": "#235965"
+  },
+  "technical": {
+    "engine": "qr-code-styling 1.5.0",
+    "width": 960,
+    "height": 960,
+    "marginPx": 96,
+    "errorCorrection": "H",
+    "encoding": "Byte"
+  },
+  "files": {
+    "direct": {
+      "encodedURL": "https://otrapersona-cl.github.io/escucha/",
+      "svgSha256": "fd650c24fa78662e1db78d050da6a13a9df57f4d6621857d5d063ff430e92933",
+      "pngSha256": "68c9c0fd0cea410dbae95f41e711d5ad44d1b3a8de757624693df74db5cd7630"
+    },
+    "dynamic": {
+      "encodedURL": "https://ngrr.github.io/Lab/qr/01/",
+      "svgSha256": "31ea1020b460949c14864675a523cfb7d74de216ad716f2b402baf0cd85f5ad7",
+      "pngSha256": "a17ee8f341647f9f06a44664e8f14aeeceb22c0fe2e823fd690acac1df5e63b9"
+    }
+  },
+  "revision": "e5f81dfb4b65c3bc",
+  "createdAt": "2026-12-01T19:07:40.347Z",
+  "githubCommit": "06d820c1c3bd83d3ec0e27659fbd88c3acf56561",
+  "caveat": "Direct QR cannot be recoded after printing. Dynamic QR depends on the LAB domain."
+}

@@ -1,8 +1,8 @@
 LAB QR — INFORME TECNICO / RESGUARDO
 ID: 01
 Producto: Otrapersona — disco 01
-Fecha UTC: 2026-12-01T19:06:38.109Z
-Revision: 093a6b9968d0b1a5
+Fecha UTC: 2026-12-01T19:07:40.347Z
+Revision: e5f81dfb4b65c3bc
 Modo seleccionado: dynamic
 Guardar ambas modalidades: SI
 Direccion codificada (directo): https://otrapersona-cl.github.io/escucha/

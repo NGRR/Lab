@@ -38,8 +38,8 @@
       "pngSha256": "a17ee8f341647f9f06a44664e8f14aeeceb22c0fe2e823fd690acac1df5e63b9"
     }
   },
-  "revision": "093a6b9968d0b1a5",
-  "createdAt": "2026-12-01T19:06:38.109Z",
-  "githubCommit": "e247158df22849bd542da3444b2aef9a5cb9d606",
+  "revision": "e5f81dfb4b65c3bc",
+  "createdAt": "2026-12-01T19:07:40.347Z",
+  "githubCommit": "06d820c1c3bd83d3ec0e27659fbd88c3acf56561",
   "caveat": "Direct QR cannot be recoded after printing. Dynamic QR depends on the LAB domain."
 }

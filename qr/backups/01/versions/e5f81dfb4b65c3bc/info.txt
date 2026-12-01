@@ -1,0 +1,27 @@
+LAB QR — INFORME TECNICO / RESGUARDO
+ID: 01
+Producto: Otrapersona — disco 01
+Fecha UTC: 2026-12-01T19:07:40.347Z
+Revision: e5f81dfb4b65c3bc
+Modo seleccionado: dynamic
+Guardar ambas modalidades: SI
+Direccion codificada (directo): https://otrapersona-cl.github.io/escucha/
+Direccion codificada (dinamico): https://ngrr.github.io/Lab/qr/01/
+Tamaño: 960x960 px
+Margen: 96 px
+Correccion de errores: H
+Motor: qr-code-styling 1.5.0
+Modulos: square
+Marcos: square
+Centros: square
+Color: #171717
+Esquinas: #171717
+Fondo: #fffaf1
+Degradado: NO
+Archivos SHA256:
+ - directo.svg: fd650c24fa78662e1db78d050da6a13a9df57f4d6621857d5d063ff430e92933
+ - directo.png: 68c9c0fd0cea410dbae95f41e711d5ad44d1b3a8de757624693df74db5cd7630
+ - dinamico.svg: 31ea1020b460949c14864675a523cfb7d74de216ad716f2b402baf0cd85f5ad7
+ - dinamico.png: a17ee8f341647f9f06a44664e8f14aeeceb22c0fe2e823fd690acac1df5e63b9
+La informacion del QR impreso no se puede modificar.
+
