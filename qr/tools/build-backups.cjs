@@ -62,7 +62,7 @@ async function main(){
         files.set(name+'.svg',svg);files.set(name+'.png',png);
         fileInfo[kind]={encodedURL:url,svgSha256:hash(svg),pngSha256:hash(png)};
       }
-      const rev=hash(JSON.stringify({id,e,source})).slice(0,16);
+      const rev=hash(JSON.stringify({id,e,source,renderer:'illustrator-geometry-v1'})).slice(0,16);
       const metadata={
         schema:'lab-qr-backup-v1',id,label:e.label||('QR '+id),
         mode,backupBoth:both,active:e.active!==false,sourceDirect:direct,sourceDynamic:dyn,
