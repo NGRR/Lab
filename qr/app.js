@@ -17,7 +17,7 @@ const PRESETS = {
   editorial: {...DEFAULT_STYLE},
   tinta: {...DEFAULT_STYLE, preset:'tinta', background:'#ffffff'},
   ocre: {...DEFAULT_STYLE, preset:'ocre', dots:'rounded', eyes:'extra-rounded', pupils:'dot', background:'#F28E3B'},
-  celeste: {...DEFAULT_STYLE, preset:'celeste', dots:'dots', eyes:'dot', pupils:'dot', foreground:'#13282c', finder:'#13282c', background:'#8fd0dd'},
+  celeste: {...DEFAULT_STYLE, preset:'celeste', dots:'rounded', eyes:'extra-rounded', pupils:'rounded', foreground:'#13282c', finder:'#13282c', background:'#8fd0dd'},
   carbon: {...DEFAULT_STYLE, preset:'carbon', dots:'classy', eyes:'square', foreground:'#171717', finder:'#171717', background:'#ece9e2'},
   bicolor: {...DEFAULT_STYLE, preset:'bicolor', dots:'classy-rounded', eyes:'extra-rounded', pupils:'rounded', gradient:true, gradientEnd:'#235965'}
 };
