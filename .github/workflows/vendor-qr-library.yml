@@ -1,0 +1,45 @@
+name: Instalar motor QR local
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/vendor-qr-library.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: lab-qr-vendor
+  cancel-in-progress: false
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Obtener qr-code-styling 1.5.0 y licencia
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          cd "$tmp"
+          npm pack qr-code-styling@1.5.0 --silent
+          tar -xzf qr-code-styling-1.5.0.tgz
+          test -s package/lib/qr-code-styling.js
+          mkdir -p "$GITHUB_WORKSPACE/qr/vendor"
+          cp package/lib/qr-code-styling.js "$GITHUB_WORKSPACE/qr/vendor/qr-code-styling-1.5.0.js"
+          if test -f package/LICENSE; then
+            cp package/LICENSE "$GITHUB_WORKSPACE/qr/vendor/LICENSE-qr-code-styling"
+          else
+            curl --fail --location --silent --show-error 'https://raw.githubusercontent.com/kozakdenys/qr-code-styling/master/LICENSE' \
+              -o "$GITHUB_WORKSPACE/qr/vendor/LICENSE-qr-code-styling"
+          fi
+      - name: Confirmar biblioteca local
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add qr/vendor/
+          if ! git diff --cached --quiet; then
+            git commit -m "build(qr): incluir motor SVG/PNG con licencia MIT"
+            git push origin HEAD:main
+          fi
