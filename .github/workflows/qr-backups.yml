@@ -1,0 +1,39 @@
+name: LAB QR — respaldar códigos publicados
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'qr/destinos.json'
+      - 'qr/tools/build-backups.cjs'
+      - '.github/workflows/qr-backups.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: lab-qr-backups
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar motor de comprobación
+        run: |
+          npm install --no-save --no-package-lock --prefix /tmp/qr-backups playwright-core@1.56.1 jsqr@1.4.0 sharp@0.34.5
+          echo "NODE_PATH=/tmp/qr-backups/node_modules" >> "$GITHUB_ENV"
+          google-chrome --version
+      - name: Generar y verificar respaldos
+        run: node qr/tools/build-backups.cjs
+      - name: Guardar SVG PNG e informe técnico en el repositorio
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add qr/backups/
+          if ! git diff --cached --quiet; then
+            git commit -m 'archive(qr): conservar códigos directos, dinámicos y fichas técnicas'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
