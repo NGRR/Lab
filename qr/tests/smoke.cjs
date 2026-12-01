@@ -101,7 +101,7 @@ try {
   const backupEvent=page.waitForEvent('download');
   await page.locator('#download-backup').click();
   const backupFile=await backupEvent;
-  assert.match(backupFile.suggestedFilename(),/lab-qr-01-respaldo\\.zip$/);
+  assert.equal(backupFile.suggestedFilename(),'lab-qr-01-respaldo.zip');
   const JSZip=require('/tmp/qr-qa/node_modules/jszip');
   const backup=await JSZip.loadAsync(fs.readFileSync(await backupFile.path()));
   for(const name of ['qr-01/directo.svg','qr-01/directo.png','qr-01/dinamico.svg','qr-01/dinamico.png','qr-01/info.txt','qr-01/manifest.json'])
