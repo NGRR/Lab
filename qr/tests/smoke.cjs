@@ -50,6 +50,17 @@ try {
     assert.equal(decoded?.data,expected, 'QR did not scan: '+preset);
     console.log('Decoded',preset,decoded.data);
   }
+  for (const ext of ['svg','png']) {
+    const exportEvent=page.waitForEvent('download');
+    await page.locator('#download-'+ext).click();
+    const exported=await exportEvent;
+    assert.match(exported.suggestedFilename(),new RegExp('lab-qr-01\\.'+ext+'$'));
+    const bytes=require('node:fs').readFileSync(await exported.path());
+    const raw=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    const scanned=jsQR(new Uint8ClampedArray(raw.data),raw.info.width,raw.info.height);
+    assert.equal(scanned?.data,expected,'QR download did not scan: '+ext);
+    console.log('Decoded downloaded',ext,scanned.data);
+  }
   await page.locator('#add').click();
   assert.equal((await page.locator('#qr-id').textContent()).trim(),'02');
   await page.locator('#qr-label').fill('Producto experimental');
