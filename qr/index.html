@@ -1,102 +1,211 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f0eee8">
-<title>LAB / QR — NGRR</title>
+<meta name="description" content="LAB / QR: estudio de códigos QR, estilos editoriales y destinos editables.">
+<title>LAB / QR — Gestor de códigos</title>
 <style>
-:root{color-scheme:light;font-family:Arial,Helvetica,sans-serif;color:#181818;background:#f0eee8}
-*{box-sizing:border-box}body{margin:0 auto;max-width:1050px;padding:clamp(20px,5vw,54px);min-height:100dvh}
-header,footer{display:flex;justify-content:space-between;gap:16px;align-items:center;font-size:11px;letter-spacing:.14em;font-weight:600}
-header{border-bottom:1px solid #b1aca3;padding-bottom:22px}
-h1{font-size:clamp(53px,12vw,120px);font-weight:400;letter-spacing:-.085em;line-height:1;margin:45px 0 12px}
-.intro{color:#55534f;margin-bottom:44px;max-width:700px;line-height:1.5}
-.layout{display:grid;grid-template-columns:minmax(210px,350px) minmax(0,1fr);gap:clamp(30px,6vw,65px);align-items:start}
-.qr-panel{background:#fff;border:1px solid #d1ccc4;padding:clamp(15px,3vw,27px)}
-#qrSvg{width:100%;height:auto;aspect-ratio:1;display:block}
-.kicker{font-size:10px;letter-spacing:.17em;color:#6f6a62;font-weight:600}
-h2{font-weight:400;font-size:clamp(24px,4vw,38px);letter-spacing:-.04em;margin:8px 0 18px}
-.field{padding:16px 0;border-top:1px solid #b1aca3;overflow-wrap:anywhere}
-.field strong{display:block;font-size:11px;letter-spacing:.13em;font-weight:600;margin-bottom:7px}
-.field code{font-size:13px;word-break:break-all}
-.field a{color:#131313}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
-button,.button{border:1px solid #171717;background:#171717;color:#fff;border-radius:4px;padding:13px 15px;min-height:44px;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.button.secondary,button.secondary{background:transparent;color:#171717}
-.info{font-size:12px;color:#615c56;line-height:1.6}
-.warning{border-left:3px solid #F28E3B;padding:12px 16px;background:#f7efe6;font-size:12px;line-height:1.6}
-footer{border-top:1px solid #b1aca3;margin-top:65px;padding-top:18px;color:#6f6a62}
-@media(max-width:720px){.layout{grid-template-columns:1fr}.qr-panel{max-width:360px}h1{margin-top:40px}}
+:root{
+  font-family:Arial,Helvetica,sans-serif; color:#1b1b19; background:#f0eee8;
+  --ink:#1b1b19;--muted:#716c64;--line:#c9c4ba;--paper:#f0eee8;--white:#fdfbf7;
+  --orange:#F28E3B;--cyan:#8fd0dd
+}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px clamp(18px,3.7vw,56px) 36px;min-height:100dvh;max-width:1600px}
+button,input,select{font:inherit}
+button,a,input,select{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:2px solid #1d6b8c;outline-offset:3px}
+a{color:inherit;text-decoration:none}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:11px;letter-spacing:.13em;font-weight:600}
+header{padding-bottom:19px;border-bottom:1px solid var(--line)}
+header a:hover,footer a:hover{text-decoration:underline}
+.head{padding:40px 0 25px;display:flex;justify-content:space-between;gap:20px;align-items:end}
+.eyebrow,.micro{font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+h1{font-size:clamp(51px,8vw,108px);line-height:.96;letter-spacing:-.083em;font-weight:400;margin:9px 0 18px}
+.intro{font-size:13px;line-height:1.5;color:#5f5c56;max-width:620px;margin:0}
+.status{font-size:10px;letter-spacing:.12em;font-weight:700;text-transform:uppercase;border:1px solid var(--line);padding:11px 14px;max-width:245px;line-height:1.5;text-align:center}
+.status[data-dirty=true]{background:#fff2e4;border-color:#d59a61;color:#70451b}
+.status[data-dirty=false]{background:#e0ecdf;border-color:#98b49a;color:#275d38}
+.workspace{display:grid;grid-template-columns:minmax(190px,.76fr) minmax(250px,1.08fr) minmax(310px,1.26fr);gap:clamp(17px,2.2vw,32px);align-items:start;border-top:1px solid var(--line);padding-top:25px}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;min-height:26px}
+.panel-heading h2{font-size:10px;letter-spacing:.16em;font-weight:700;margin:0}
+.count{font-size:12px;font-variant-numeric:tabular-nums;color:#746f66}
+.buttons{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid #171717;color:#fff;background:#171717;border-radius:4px;padding:10px 13px;font-size:12px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn.secondary{background:transparent;color:#171717}
+.btn.muted{border-color:#bab5aa;color:#5b574f;background:transparent}
+.btn:hover:not(:disabled){filter:brightness(1.12)}
+.list{display:flex;flex-direction:column;gap:6px}
+.entry{display:flex;text-align:left;align-items:center;gap:10px;background:transparent;border:1px solid transparent;padding:8px;width:100%;border-radius:6px;min-height:66px}
+.entry[data-selected=true]{background:#fffdf7;border-color:#c8c1b5}
+.entry:hover{background:#e8e4db}
+.entry-swatch{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border:1px solid #aaa59b;border-radius:4px}
+.entry-mini{font-size:28px;line-height:1}
+.entry-body{display:grid;gap:4px;min-width:0}
+.entry-title{font-size:12px;font-weight:700;overflow-wrap:anywhere}
+.entry-sub{font-size:10px;color:#827c71}
+.list-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.list-actions .btn{font-size:11px;min-height:36px;padding:8px 10px}
+.studio{background:#fffdf9;border:1px solid #d2ccc2;padding:clamp(16px,2.1vw,29px)}
+.studio-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
+.preview-stage{width:100%;background:#ece8df;display:grid;place-items:center;padding:clamp(11px,2vw,26px);border:1px solid #e5dfd5;aspect-ratio:1}
+#qr-preview{width:100%;max-width:470px;aspect-ratio:1;display:grid;place-items:center}
+#qr-preview svg,#qr-preview canvas{display:block;width:100%!important;height:auto!important}
+#qr-preview .preview-error{font-size:12px;color:#8c4235;max-width:240px;text-align:center}
+.preview-title{font-size:18px;font-weight:400;letter-spacing:-.03em;margin:18px 0 5px}
+.preview-caption{font-size:11px;color:var(--muted);line-height:1.45;margin:0}
+.preview-url{font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#474039;overflow-wrap:anywhere;background:#f1eee6;padding:11px 12px;margin-top:16px}
+.preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.preview-actions .btn{font-size:12px}
+.preview-links{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+#contrast-score[data-low=true]{color:#b34026}
+.note{font-size:11px;line-height:1.6;color:var(--muted)}
+.note.warning,.warning-box{padding:11px 13px;background:#fff0e0;border-left:3px solid var(--orange);color:#704519}
+.form{border-top:1px solid var(--line);padding-top:19px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:10px;letter-spacing:.15em;font-weight:700;margin-bottom:13px}
+.section-head:not(:first-child){margin-top:24px}
+.field{margin-bottom:12px}
+.field label,.field .name{display:block;font-size:11px;font-weight:700;margin-bottom:6px;color:#38352f}
+.field .help{font-size:10px;color:var(--muted);margin:6px 0;line-height:1.5}
+.text-field,select{background:var(--white);border:1px solid #bdb7aa;border-radius:4px;width:100%;padding:11px 12px;color:#1b1b19;min-height:42px;font-size:13px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{padding:0;font-size:10px;color:var(--muted);letter-spacing:.12em;font-weight:700;margin-bottom:12px}
+.check-row{display:flex;align-items:center;gap:9px;font-size:12px;min-height:40px}
+.check-row input{accent-color:#171717;width:17px;height:17px}
+.preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:17px}
+.preset{background:#faf8f2;border:1px solid var(--line);border-radius:5px;min-height:65px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:10px;color:#302d28;font-size:11px}
+.preset[data-selected=true]{border:2px solid #1b1b19;padding:9px;background:#fff}
+.preset i{width:36px;height:20px;border:1px solid #a79e92;display:block;border-radius:2px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.color-field{display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:11px;font-weight:700;min-height:48px}
+.color-field input{width:55px;height:40px;padding:3px;border:1px solid var(--line);background:var(--white);border-radius:4px;cursor:pointer}
+.color-field input:disabled{opacity:.4}
+.deploy{padding:17px;background:#e7e3da;border:1px solid #cbc4b8;margin-top:19px}
+.deploy p{font-size:12px;color:#615e56;line-height:1.6;margin:8px 0}
+.deploy-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.deploy-actions .btn{font-size:11px;min-height:38px}
+#message{padding:13px 16px;min-height:46px;margin:24px 0 0;border:1px solid var(--line);font-size:12px;line-height:1.5}
+#message[data-kind=error]{color:#942f25;border-color:#d3a099;background:#fff0ed}
+#message[data-kind=warning]{color:#815024;border-color:#d1a174;background:#fff6e9}
+#fatal{padding:30px;background:#fff0ed}
+footer{margin-top:50px;border-top:1px solid var(--line);padding-top:19px;color:#6b665d;line-height:1.6}
+@media(max-width:1130px){
+ .workspace{grid-template-columns:minmax(180px,.67fr) minmax(240px,1fr);gap:20px}
+ .settings{grid-column:1/-1;max-width:none}
+ .settings .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}
+ .settings .section-head,.settings .deploy{grid-column:1/-1}
+ .settings .preset-grid{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .head{display:block;padding:30px 0 20px}.status{margin-top:22px;max-width:none;width:fit-content}
+ .workspace{display:flex;flex-direction:column}.entries,.studio,.settings{width:100%}
+ .entries .list{max-height:260px;overflow:auto}
+ .settings .form{display:block}
+ .settings .preset-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ footer{display:block}
+}
 </style>
+<script src="./vendor/qr-code-styling-1.5.0.js" defer></script>
+<script src="./app.js" defer></script>
 </head>
 <body>
-<header><span>NGRR / LAB</span><span>EXPERIMENTO 004 · QR</span></header>
-<h1>QR / 01</h1>
-<p class="intro">Un código impreso, un destino editable. La imagen QR siempre contiene la misma URL; su redirección se administra en un archivo JSON.</p>
-<div class="layout">
-  <div>
-    <div class="qr-panel"><svg id="qrSvg" viewBox="0 0 41 41" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR de prueba del disco 01"></svg></div>
-    <p class="kicker">NIVEL DE CORRECCIÓN Q · MARGEN DE 4 MÓDULOS</p>
-  </div>
-  <div>
-    <span class="kicker">OTRAPERSONA · DISCO 01</span>
-    <h2>Destino dinámico</h2>
-    <div class="field"><strong>URL QUE CODIFICA EL QR</strong><code id="source">https://ngrr.github.io/Lab/qr/01/</code></div>
-    <div class="field"><strong>DESTINO ACTUAL</strong><code id="target">Consultando…</code></div>
-    <div class="actions">
-      <button id="saveSvg">Descargar QR · SVG</button>
-      <button id="copyURL" class="secondary">Copiar dirección</button>
-      <a class="button secondary" href="./01/">Probar redirección</a>
-    </div>
-    <div class="field"><strong>EDITAR DESTINO</strong>
-      <p class="info">Modifica únicamente la propiedad <code>destinations.01.url</code> del archivo de configuración, o solicita el cambio desde ChatGPT usando la conexión de GitHub.</p>
-      <a href="https://github.com/NGRR/Lab/edit/main/qr/destinos.json">Editar destinos.json en GitHub</a>
-    </div>
-    <p class="warning"><strong>Prototipo / no imprimir todavía.</strong> Si desaparece GitHub Pages, una URL ya impresa de <code>ngrr.github.io</code> dejará de funcionar. La migración del código no modifica los QR físicos; para garantizar independencia necesitamos un dominio propio antes de imprimir.</p>
-    <p id="message" class="info" role="status"></p>
-  </div>
+<header><a href="../">NGRR / LAB</a><span>004 / QR STUDIO</span></header>
+<div class="head">
+ <div><div class="eyebrow">SISTEMA DE REDIRECCIONES / EXPERIMENTAL</div><h1>QR / Studio</h1><p class="intro">Diseña códigos con identidad visual propia y administra sus destinos. El código puede conservar su dirección mientras cambia el contenido al que conduce.</p></div>
+ <div class="status" id="draft-state">CARGANDO DESTINOS…</div>
 </div>
-<footer><span>LAB / QR — SISTEMA ABIERTO</span><span>OTRAPERSONA</span></footer>
-<script>
-(()=>{
-const source='https://ngrr.github.io/Lab/qr/01/';
-const hex='00000000000,00000000000,00000000000,00000000000,01fd537a7f0,01048c59410,0174d40e5d0,0174906b5d0,0175e99c5d0,010534a7410,01fd55557f0,0000523e000,00fe5ee7310,016162f36d0,0164ab85160,016043f31e0,004f283c180,01b14f41e70,01554658d20,01029fcdd40,00a48444b10,008bd8ae6d0,015fe749360,00b0316fbc0,00477a493b0,01896c5c690,014577affa0,012a917a6e0,010e97a7f80,000130f3140,01fdf097560,010533131f0,0175641dfb0,0175d7c2950,0175055b6c0,0105ce49dc0,01fc0915ea0,00000000000,00000000000,00000000000,00000000000'.split(',');
-const matrix=hex.map(row=>BigInt('0x'+row).toString(2).padStart(41,'0'));
-if(matrix.length!==41||matrix.some(row=>row.length!==41))throw Error('Matriz QR no válida');
-let commands='';
-matrix.forEach((row,y)=>{
-  for(let x=0;x<41;){
-    if(row[x]!=='1'){x++;continue}
-    const first=x;while(x<41&&row[x]==='1')x++;
-    const width=x-first;commands+='M'+first+' '+y+'h'+width+'v1h-'+width+'z';
-  }
-});
-const xmlns='http://www.w3.org/2000/svg';
-const svg=document.getElementById('qrSvg');
-const background=document.createElementNS(xmlns,'rect');
-background.setAttribute('width','41');background.setAttribute('height','41');background.setAttribute('fill','#ffffff');
-const path=document.createElementNS(xmlns,'path');path.setAttribute('d',commands);path.setAttribute('fill','#111111');
-svg.append(background,path);
-const sourceSpan=document.getElementById('source');
-sourceSpan.textContent=source;
-document.getElementById('saveSvg').addEventListener('click',()=>{
-  const file='<svg xmlns="'+xmlns+'" viewBox="0 0 41 41" width="410" height="410"><rect width="41" height="41" fill="#ffffff"/><path d="'+commands+'" fill="#111111"/></svg>';
-  const url=URL.createObjectURL(new Blob([file],{type:'image/svg+xml;charset=utf-8'}));
-  const a=document.createElement('a');a.href=url;a.download='otrapersona-01-QR-prototipo.svg';a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-});
-document.getElementById('copyURL').addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(source);document.getElementById('message').textContent='Dirección copiada.'}
-  catch{document.getElementById('message').textContent=source}
-});
-(async()=>{
-  try{
-    const resp=await fetch('./destinos.json?v='+Date.now(),{cache:'no-store'});
-    if(!resp.ok)throw Error('No disponible');
-    const data=await resp.json();
-    document.getElementById('target').textContent=data?.destinations?.['01']?.url||'No configurado';
-  }catch{document.getElementById('target').textContent='No disponible';}
-})();
-})();
-</script>
+<div id="fatal" hidden></div>
+<main id="app" class="workspace">
+ <section class="entries" aria-labelledby="list-title">
+  <div class="panel-heading"><h2 id="list-title">CATÁLOGO / CÓDIGOS</h2><span id="total-count" class="count">00</span></div>
+  <nav aria-label="Códigos disponibles" id="qr-list" class="list"></nav>
+  <div class="list-actions">
+   <button type="button" class="btn" id="add">+ Nuevo</button>
+   <button type="button" class="btn secondary" id="duplicate">Duplicar</button>
+   <button type="button" class="btn muted" id="delete">Eliminar borrador</button>
+  </div>
+  <p class="note">Los códigos publicados mantienen su identificador. Crear uno nuevo no lo publica automáticamente.</p>
+ </section>
+
+ <section class="studio" aria-labelledby="preview-heading">
+  <div class="studio-top"><span id="preview-id" class="micro">QR / 01</span><span class="micro">PREVISUALIZACIÓN</span></div>
+  <div class="preview-stage"><div id="qr-preview" aria-label="Vista previa del código QR"></div></div>
+  <h2 class="preview-title" id="preview-heading"><span id="preview-title">Otrapersona</span></h2>
+  <p class="preview-caption" id="print-note">Nivel H · diseño editable · impresión vectorial</p>
+  <p class="preview-url" id="encoded-url">https://ngrr.github.io/Lab/qr/01/</p>
+  <div class="preview-actions">
+   <button type="button" class="btn" id="download-svg">Descargar SVG</button>
+   <button type="button" class="btn secondary" id="download-png">Descargar PNG</button>
+  </div>
+  <div class="preview-links"><a id="test-link" href="./01/" target="_blank" rel="noopener noreferrer">Probar destino ↗</a><button type="button" class="btn muted" id="copy-entry">Copiar URL</button></div>
+  <div class="field" style="margin-top:17px"><span class="name">Contraste estimado: <strong id="contrast-score">—</strong></span><p class="note warning" id="contrast-warning" hidden>El diseño tiene contraste insuficiente. Ajusta los colores antes de exportar.</p></div>
+  <p id="legacy-note" class="note">El QR 01 conserva la URL histórica <code>/qr/01/</code>. Cambiar su diseño no cambia su dirección.</p>
+ </section>
+
+ <section class="settings" aria-label="Configuración y publicación">
+  <div class="panel-heading"><h2>PROPIEDADES / DISEÑO</h2><span class="micro">ID <span id="qr-id">01</span></span></div>
+  <div class="form">
+   <div class="section-head">01 / IDENTIDAD Y DESTINO</div>
+   <div class="field"><label for="qr-label">Nombre del código</label><input id="qr-label" class="text-field" type="text" maxlength="100" placeholder="Disco / campaña / acceso"></div>
+   <div class="field"><label for="qr-url">URL de destino HTTPS</label><input id="qr-url" class="text-field" type="url" inputmode="url" spellcheck="false" placeholder="https://..." autocomplete="url"></div>
+   <div class="field"><label class="check-row" for="qr-active"><input id="qr-active" type="checkbox">Destino activo</label><p class="help">Desactivar un QR publicado impide su redirección; no modifica su imagen.</p></div>
+   <p class="note warning" id="entry-warning" hidden></p>
+
+   <div class="section-head">02 / ESTILOS PREDEFINIDOS <span id="preset-name">Editorial</span></div>
+   <div class="preset-grid" id="presets">
+    <button class="preset" type="button" data-preset="editorial"><i style="background:#fffaf1;box-shadow:inset 0 0 0 6px #171717"></i>Editorial</button>
+    <button class="preset" type="button" data-preset="tinta"><i style="background:white;box-shadow:inset 0 0 0 6px #171717"></i>Monocromo</button>
+    <button class="preset" type="button" data-preset="ocre"><i style="background:#F28E3B;box-shadow:inset 0 0 0 6px #171717"></i>Ocre</button>
+    <button class="preset" type="button" data-preset="celeste"><i style="background:#8fd0dd;box-shadow:inset 0 0 0 6px #13282c"></i>Celeste</button>
+    <button class="preset" type="button" data-preset="carbon"><i style="background:#ece9e2;box-shadow:inset 0 0 0 6px #171717"></i>Grafito</button>
+    <button class="preset" type="button" data-preset="bicolor"><i style="background:linear-gradient(90deg,#171717,#235965);border:4px solid #fffaf1"></i>Dos tintas</button>
+   </div>
+
+   <div class="section-head">03 / TRAZO Y MARCADORES</div>
+   <div class="field"><label for="dots">Módulos / trazo</label><select id="dots">
+      <option value="square">Cuadrado sólido</option>
+      <option value="rounded">Redondeado</option>
+      <option value="dots">Puntos circulares</option>
+      <option value="extra-rounded">Redondeado amplio</option>
+      <option value="classy">Geométrico</option>
+      <option value="classy-rounded">Geométrico suave</option>
+   </select></div>
+   <div class="grid2">
+     <div class="field"><label for="eyes">Marco de las esquinas</label><select id="eyes">
+       <option value="square">Cuadrado</option><option value="rounded">Redondeado</option><option value="extra-rounded">Circular</option><option value="dot">Punto</option><option value="classy">Geométrico</option>
+     </select></div>
+     <div class="field"><label for="pupils">Centro de las esquinas</label><select id="pupils">
+       <option value="square">Cuadrado</option><option value="rounded">Redondeado</option><option value="dot">Circular</option>
+     </select></div>
+   </div>
+
+   <div class="section-head">04 / COLOR Y FONDO</div>
+   <div class="grid2">
+    <label class="color-field" for="foreground">Módulos <input id="foreground" type="color" value="#171717"></label>
+    <label class="color-field" for="finder">Esquinas <input id="finder" type="color" value="#171717"></label>
+    <label class="color-field" for="background">Fondo <input id="background" type="color" value="#fffaf1"></label>
+    <label class="color-field" for="gradientEnd">Segundo tono <input id="gradientEnd" type="color" value="#235965" disabled></label>
+   </div>
+   <label class="check-row" for="gradient"><input id="gradient" type="checkbox">Aplicar degradado al trazo</label>
+
+   <div class="deploy">
+      <div class="section-head">05 / GUARDAR Y PUBLICAR</div>
+      <p id="publish-note">El diseño y los destinos se guardan localmente. Solo quedan públicos tras publicar destinos.json en GitHub.</p>
+      <div class="deploy-actions">
+       <button class="btn" type="button" id="download-json">Descargar destinos.json</button>
+       <button class="btn secondary" type="button" id="copy-json">Copiar JSON</button>
+       <label class="btn secondary" for="import-json">Importar JSON <input id="import-json" type="file" accept=".json,application/json" hidden></label>
+       <a class="btn secondary" id="github-edit" target="_blank" rel="noopener noreferrer" href="https://github.com/NGRR/Lab/edit/main/qr/destinos.json">Editar en GitHub ↗</a>
+       <button class="btn muted" type="button" id="reset-draft">Descartar borrador</button>
+      </div>
+   </div>
+  </div>
+ </section>
+</main>
+<div id="message" role="status" aria-live="polite">Selecciona un QR, modifica su apariencia y exporta el diseño para impresión.</div>
+<footer><span>LAB / QR — SISTEMA EXPERIMENTAL</span><span>El destino se puede migrar; el dominio codificado en un QR impreso, no.</span></footer>
 </body></html>
