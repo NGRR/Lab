@@ -78,12 +78,30 @@ try {
   }
   await page.locator('[data-preset="bicolor"]').click();
   await page.waitForTimeout(350);
+  // Test Illustrator-friendly vector export for all six presets, including gradient.
+  for(const preset of ['editorial','tinta','ocre','celeste','carbon','bicolor']){
+    await page.locator('[data-preset="'+preset+'"]').click();
+    await page.waitForTimeout(300);
+    const d=page.waitForEvent('download');
+    await page.locator('#download-svg').click();
+    const file=await d;
+    const markup=fs.readFileSync(await file.path(),'utf8');
+    assert.ok(!/clipPath|clip-path=|<mask\b/.test(markup),'SVG export has clip mask '+preset);
+    const raster=await sharp(Buffer.from(markup)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    const read=jsQR(new Uint8ClampedArray(raster.data),raster.info.width,raster.info.height);
+    assert.equal(read?.data,expected,'Illustrator SVG unreadable '+preset);
+  }
   for (const ext of ['svg','png']) {
     const exportEvent=page.waitForEvent('download');
     await page.locator('#download-'+ext).click();
     const exported=await exportEvent;
     assert.match(exported.suggestedFilename(),new RegExp('lab-qr-01-dinamico\\.'+ext+'$'));
     const bytes=require('node:fs').readFileSync(await exported.path());
+    if(ext==='svg'){
+      const markup=bytes.toString('utf8');
+      assert.ok(!/clipPath|clip-path=|<mask\b/.test(markup),'SVG export still has clipping masks');
+      assert.ok(markup.includes('viewBox='),'SVG missing viewBox');
+    }
     const raw=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true});
     const scanned=jsQR(new Uint8ClampedArray(raw.data),raw.info.width,raw.info.height);
     assert.equal(scanned?.data,expected,'QR download did not scan: '+ext);
@@ -106,6 +124,13 @@ try {
   const backup=await JSZip.loadAsync(fs.readFileSync(await backupFile.path()));
   for(const name of ['qr-01/directo.svg','qr-01/directo.png','qr-01/dinamico.svg','qr-01/dinamico.png','qr-01/info.txt','qr-01/manifest.json'])
     assert.ok(backup.file(name),'Backup missing '+name);
+  for(const name of ['qr-01/directo.svg','qr-01/dinamico.svg']){
+    const source=await backup.file(name).async('string');
+    assert.ok(!/clipPath|clip-path=|<mask\b/.test(source),'Archive SVG clipping: '+name);
+    const image=await sharp(Buffer.from(source)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    const scanned=jsQR(new Uint8ClampedArray(image.data),image.info.width,image.info.height);
+    assert.equal(scanned?.data,name.includes('directo')?'https://otrapersona-cl.github.io/escucha/':expected);
+  }
   await page.locator('#add').click();
   assert.equal((await page.locator('#qr-id').textContent()).trim(),'02');
   await page.locator('#qr-label').fill('Producto experimental');

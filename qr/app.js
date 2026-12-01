@@ -355,7 +355,14 @@ async function downloadQR(extension){
   if($('contrast-score').dataset.low==='true'){setMessage('Aumenta el contraste antes de exportar.','error');return}
   const name='lab-qr-'+selected+'-'+(record().mode==='direct'?'directo':'dinamico');
   try {
-    await qr.download({name,extension});
+    if(extension==='svg'){
+      const raw=await qr.getRawData('svg');
+      if(!raw)throw Error('Sin archivo SVG');
+      const clean=window.LabQRSvgCompat.flatten(await raw.text());
+      saveBlob(new Blob([clean],{type:'image/svg+xml;charset=utf-8'}),name+'.svg');
+    } else {
+      await qr.download({name,extension});
+    }
     setMessage('Descargado '+name+'.'+extension+'. Comprueba la lectura antes de imprimir.', 'info');
   }catch(error){setMessage('Error al exportar: '+error.message,'error')}
 }
@@ -392,9 +399,7 @@ async function downloadBackup(){
       const png=await instance.getRawData('png');
       if(!svg||!png)throw Error('No se obtuvieron los archivos del modo '+name);
       const svgText=await svg.text();
-      const adjusted=svgText.replace(/<svg\b([^>]*)>/,function(all,attributes){
-        return attributes.includes('viewBox=')?all:'<svg'+attributes+' viewBox="0 0 960 960">';
-      });
+      const adjusted=window.LabQRSvgCompat.flatten(svgText);
       directory.file(name+'.svg',adjusted);
       directory.file(name+'.png',await png.arrayBuffer());
     }

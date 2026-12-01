@@ -5,6 +5,7 @@ on:
     paths:
       - 'qr/destinos.json'
       - 'qr/tools/build-backups.cjs'
+      - 'qr/svg-compat.js'
       - '.github/workflows/qr-backups.yml'
   workflow_dispatch:
 permissions:

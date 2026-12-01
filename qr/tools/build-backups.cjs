@@ -26,7 +26,7 @@ async function svgFrom(page,opts){
       if(!svg)throw Error('No SVG created');
       svg.setAttribute('viewBox','0 0 960 960');
       svg.setAttribute('preserveAspectRatio','xMidYMid meet');
-      return svg.outerHTML;
+      return window.LabQRSvgCompat.flatten(svg.outerHTML);
     }finally{wrap.remove()}
   },opts);
 }
@@ -44,6 +44,7 @@ async function main(){
   try{
     const page=await browser.newPage();await page.goto('about:blank');
     await page.addScriptTag({path:path.join(root,'vendor','qr-code-styling-1.5.0.js')});
+    await page.addScriptTag({path:path.join(root,'svg-compat.js')});
     assert.equal(await page.evaluate(()=>typeof window.QRCodeStyling),'function');
     for(const [id,e] of list){
       assert.match(id,/^[0-9]{2,4}$/);

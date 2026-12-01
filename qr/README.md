@@ -35,3 +35,7 @@ Este proyecto se aloja en GitHub Pages. Cambiar el destino de un QR sí es posib
 - El botón **Respaldar QR + ficha técnica (ZIP)** genera archivos `directo.svg/png`, `dinamico.svg/png` según `backupBoth`, además de `info.txt` y `manifest.json`. Este archivo descargado debe conservarse fuera de la aplicación.
 - Tras publicar el archivo JSON en GitHub, un flujo automático almacena las mismas variantes en `qr/backups/<ID>/` del repositorio, con ficha técnica y hashes de integridad. Git conserva versiones anteriores de esas copias en el historial. Se requiere que GitHub Actions tenga permiso `contents:write`.
 - **Importante:** cambiar el tipo de QR genera un *código diferente*. El respaldo no puede alterar una impresión anterior.
+
+## SVG para Adobe Illustrator
+
+Las exportaciones SVG del editor y los respaldos se normalizan a SVG sin `clipPath` mediante `svg-compat.js`, convirtiendo recortes a geometría editable para evitar el aviso «Clipping will be lost on roundtrip to Tiny». El archivo resultante mantiene `viewBox`, las formas del QR y `fill-rule=evenodd` en marcadores anulares. Los SVG se prueban por decodificación con `jsQR`. No guardar como SVG Tiny; preferir AI o SVG 1.1 en Illustrator y escanear una prueba antes de imprimir. Las vistas previas web permanecen con el motor original.
