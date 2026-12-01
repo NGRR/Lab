@@ -309,7 +309,7 @@ function renderPreview() {
     return;
   }
   try{
-    if(!payload||!validURL(payload))throw Error('Configura una URL HTTPS para generar el QR directo.');
+    if(!payload||(item.mode==='direct'&&!validURL(payload)))throw Error('Configura una URL HTTPS para generar el QR directo.');
     qr=new window.QRCodeStyling(qrOptions(item,selected));
     qr.append(preview);
     // qr-code-styling sets pixel width/height, but no viewBox. When CSS
