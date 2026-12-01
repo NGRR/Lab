@@ -23,8 +23,10 @@ try {
     await page.locator('[data-preset="'+preset+'"]').click();
     await page.waitForTimeout(350);
     await page.locator('#qr-preview svg').waitFor();
-    const image = await page.locator('#qr-preview').screenshot();
+    const svgText = await page.locator('#qr-preview svg').evaluate(el=>el.outerHTML);
+    const image = await sharp(Buffer.from(svgText)).png().toBuffer();
     const raw = await sharp(image).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    console.log('Image',preset,raw.info.width,raw.info.height,'SVG',svgText.slice(0,180));
     const decoded=jsQR(new Uint8ClampedArray(raw.data),raw.info.width,raw.info.height);
     assert.equal(decoded?.data,expected, 'QR did not scan: '+preset);
     console.log('Decoded',preset,decoded.data);
