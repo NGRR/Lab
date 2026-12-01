@@ -34,7 +34,11 @@ try {
   page.on('pageerror',err=>errors.push(err.message));
   const url=baseURL;
   await page.goto(url,{waitUntil:'networkidle',timeout:30000});
-  await page.locator('#qr-preview svg').waitFor({timeout:20000});
+  await page.waitForTimeout(800);
+  console.log('Initial status',await page.locator('#message').textContent());
+  console.log('Fatal',await page.locator('#fatal').textContent());
+  console.log('Page errors',errors);
+  await page.locator('#qr-preview svg').waitFor({timeout:12000});
   assert.equal(await page.locator('#total-count').textContent(),'01');
   const expected=baseURL+'01/';
   assert.equal((await page.locator('#encoded-url').textContent()).trim(),expected);
@@ -78,13 +82,30 @@ try {
     const exportEvent=page.waitForEvent('download');
     await page.locator('#download-'+ext).click();
     const exported=await exportEvent;
-    assert.match(exported.suggestedFilename(),new RegExp('lab-qr-01\\.'+ext+'$'));
+    assert.match(exported.suggestedFilename(),new RegExp('lab-qr-01-dinamico\\.'+ext+'$'));
     const bytes=require('node:fs').readFileSync(await exported.path());
     const raw=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true});
     const scanned=jsQR(new Uint8ClampedArray(raw.data),raw.info.width,raw.info.height);
     assert.equal(scanned?.data,expected,'QR download did not scan: '+ext);
     console.log('Decoded downloaded',ext,scanned.data);
   }
+  assert.equal(await page.locator('#qr-mode-dynamic').isChecked(),true);
+  await page.locator('#qr-mode-direct').check();
+  await page.waitForTimeout(350);
+  assert.equal((await page.locator('#encoded-url').textContent()).trim(),'https://otrapersona-cl.github.io/escucha/');
+  const directSvg=await page.locator('#qr-preview svg').evaluate(el=>el.outerHTML);
+  const directRaw=await sharp(Buffer.from(directSvg)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  assert.equal(jsQR(new Uint8ClampedArray(directRaw.data),directRaw.info.width,directRaw.info.height)?.data,'https://otrapersona-cl.github.io/escucha/');
+  await page.locator('#qr-mode-dynamic').check();
+  await page.waitForTimeout(350);
+  const backupEvent=page.waitForEvent('download');
+  await page.locator('#download-backup').click();
+  const backupFile=await backupEvent;
+  assert.match(backupFile.suggestedFilename(),/lab-qr-01-respaldo\\.zip$/);
+  const JSZip=require('/tmp/qr-qa/node_modules/jszip');
+  const backup=await JSZip.loadAsync(fs.readFileSync(await backupFile.path()));
+  for(const name of ['qr-01/directo.svg','qr-01/directo.png','qr-01/dinamico.svg','qr-01/dinamico.png','qr-01/info.txt','qr-01/manifest.json'])
+    assert.ok(backup.file(name),'Backup missing '+name);
   await page.locator('#add').click();
   assert.equal((await page.locator('#qr-id').textContent()).trim(),'02');
   await page.locator('#qr-label').fill('Producto experimental');
@@ -100,6 +121,8 @@ try {
   assert.equal(rawJSON.destinations['02'].url,'https://example.org/disco/02');
   assert.equal(rawJSON.destinations['01'].url,'https://otrapersona-cl.github.io/escucha/');
   assert.equal(rawJSON.destinations['02'].active,true);
+  assert.equal(rawJSON.destinations['01'].mode,'dynamic');
+  assert.equal(rawJSON.destinations['01'].backupBoth,true);
   assert.equal(rawJSON.destinations['01'].style.preset,'bicolor');
   assert.equal(errors.length,0,errors.join('\n'));
   console.log('Multi-code draft, QR scan, and JSON export verified.');
