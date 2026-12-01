@@ -3,6 +3,7 @@
 
 const GITHUB_EDITOR = 'https://github.com/NGRR/Lab/edit/main/qr/destinos.json';
 const STORAGE_KEY = 'ngrr-lab-qr-studio-v2';
+const QR_MODELS = ['dynamic','direct'];
 const ROOT = new URL('./', location.href);
 const $ = (id) => document.getElementById(id);
 const ALLOWED_DOTS = ['square','dots','rounded','extra-rounded','classy','classy-rounded'];
@@ -64,6 +65,8 @@ function normalize(raw) {
       label: label || ('QR ' + id),
       url,
       active: entry.active !== false,
+      mode: QR_MODELS.includes(entry.mode) ? entry.mode : 'dynamic',
+      backupBoth: entry.backupBoth !== false,
       style: asStyle(entry.style)
     };
   }
@@ -75,9 +78,14 @@ function validURL(input) {
     return u.protocol === 'https:' && !!u.hostname && !u.username && !u.password;
   } catch { return false; }
 }
-function getURL(id) {
+function getDynamicURL(id) {
   if (id === '01') return new URL('01/', ROOT).href;
   return new URL('r/?id=' + encodeURIComponent(id), ROOT).href;
+}
+function getURL(id, mode) {
+  const item = draft?.destinations?.[id];
+  const choice = mode || item?.mode || 'dynamic';
+  return choice === 'direct' ? (item?.url || '') : getDynamicURL(id);
 }
 function record() { return draft.destinations[selected]; }
 function setMessage(text, kind='info') {
@@ -131,7 +139,7 @@ function renderList() {
     body.className = 'entry-body';
     appendText(body, 'span', id + ' / ' + item.label, 'entry-title');
     const publishedRecord = !!published?.destinations?.[id];
-    appendText(body, 'span', (item.active ? 'Activo' : 'Inactivo') + (publishedRecord ? ' · Publicado' : ' · Borrador'), 'entry-sub');
+    appendText(body, 'span', (item.mode==='direct' ? 'Directo' : 'Dinámico') + ' · ' + (item.active ? 'Activo' : 'Inactivo') + (publishedRecord ? ' · Publicado' : ' · Borrador'), 'entry-sub');
     button.append(swatch, body);
     button.addEventListener('click', () => select(id));
     list.append(button);
@@ -146,8 +154,17 @@ function select(id) {
   $('qr-label').value=item.label;
   $('qr-url').value=item.url;
   $('qr-active').checked=item.active;
+  $('qr-mode-direct').checked=item.mode==='direct';
+  $('qr-mode-dynamic').checked=item.mode!=='direct';
+  $('backup-both').checked=item.backupBoth!==false;
   $('encoded-url').textContent=getURL(id);
-  $('test-link').href=getURL(id);
+  $('test-link').href=getURL(id)||'#';
+  $('mode-description').textContent=item.mode==='direct'
+    ? 'El QR contiene la URL final. Si cambia la dirección tendrás que imprimir un QR nuevo.'
+    : 'El QR abre LAB / QR y consulta el destino vigente. Depende de la continuidad de la URL de LAB.';
+  $('backup-hint').textContent=item.backupBoth!==false
+    ? 'Se archivarán ambas variantes (directo y dinámico) al publicar el JSON.'
+    : 'Solo se archivará la variante seleccionada al publicar el JSON.';
   $('delete').disabled=!!published?.destinations?.[id];
   $('delete').title=$('delete').disabled?'Los QR publicados no se pueden eliminar desde este panel.':'Eliminar borrador';
   $('legacy-note').hidden=id!=='01';
@@ -171,6 +188,8 @@ function setField(key,value) {
   if (key==='label') item.label=String(value).slice(0,100);
   else if(key==='url') item.url=String(value).trim();
   else if(key==='active') item.active=!!value;
+  else if(key==='mode') item.mode=QR_MODELS.includes(value)?value:'dynamic';
+  else if(key==='backupBoth') item.backupBoth=!!value;
   else {
     item.style=asStyle(item.style);
     if(key in item.style) item.style[key]=value;
@@ -178,9 +197,20 @@ function setField(key,value) {
   }
   store();
   renderList();
-  if(key==='active'||key==='label'||key==='url') checkEntry();
-  else syncStyleControls(asStyle(item.style));
-  if(key!=='label'&&key!=='url'&&key!=='active')schedulePreview();
+  if(key==='active'||key==='label'||key==='url'||key==='mode'||key==='backupBoth'){
+    checkEntry();
+    $('mode-description').textContent=item.mode==='direct'
+      ? 'El QR contiene la URL final. Si cambia la dirección tendrás que imprimir un QR nuevo.'
+      : 'El QR abre LAB / QR y consulta el destino vigente. Depende de la continuidad de la URL de LAB.';
+    $('backup-hint').textContent=item.backupBoth
+      ? 'Se archivarán ambas variantes (directo y dinámico) al publicar el JSON.'
+      : 'Solo se archivará la variante seleccionada al publicar el JSON.';
+  } else syncStyleControls(asStyle(item.style));
+  if(!['label','active','backupBoth'].includes(key)){
+    $('encoded-url').textContent=getURL(selected)||'Configura una URL HTTPS';
+    $('test-link').href=getURL(selected)||'#';
+    schedulePreview();
+  }
 }
 function checkEntry() {
   const item=record();
@@ -200,7 +230,7 @@ function create() {
     if(!draft.destinations[candidate]){id=candidate;break}
   }
   if(!id){setMessage('No quedan identificadores disponibles.', 'error');return}
-  draft.destinations[id]={label:'Nuevo producto '+id,url:'',active:false,style:{...DEFAULT_STYLE}};
+  draft.destinations[id]={label:'Nuevo producto '+id,url:'',active:false,mode:'dynamic',backupBoth:true,style:{...DEFAULT_STYLE}};
   store();select(id);
   setMessage('QR '+id+' creado como borrador. Completa su destino y publícalo antes de imprimir.', 'info');
   $('qr-label').focus();$('qr-label').select();
@@ -218,7 +248,7 @@ function remove() {
   if(!confirm('Eliminar el borrador QR '+id+' de este navegador?'))return;
   delete draft.destinations[id];
   const next=Object.keys(draft.destinations).sort((a,b)=>Number(a)-Number(b))[0];
-  if(!next){draft.destinations[id]={label:'QR '+id,url:'',active:false,style:{...DEFAULT_STYLE}};setMessage('Debe permanecer al menos un código.', 'warning');return}
+  if(!next){draft.destinations[id]={label:'QR '+id,url:'',active:false,mode:'dynamic',backupBoth:true,style:{...DEFAULT_STYLE}};setMessage('Debe permanecer al menos un código.', 'warning');return}
   store();select(next);
   setMessage('Borrador QR '+id+' eliminado.', 'info');
 }
@@ -240,7 +270,7 @@ function contrastStatus(style) {
   $('download-svg').disabled=warning;
   $('download-png').disabled=warning;
 }
-function qrOptions(item,id) {
+function qrOptions(item,id,mode) {
   const st=asStyle(item.style);
   const dotsOptions={type:st.dots};
   if(st.gradient)dotsOptions.gradient={
@@ -249,7 +279,7 @@ function qrOptions(item,id) {
   };
   else dotsOptions.color=st.foreground;
   return {
-    width:960,height:960,type:'svg',data:getURL(id),
+    width:960,height:960,type:'svg',data:getURL(id,mode),
     margin:96,qrOptions:{typeNumber:0,errorCorrectionLevel:'H',mode:'Byte'},
     dotsOptions,cornersSquareOptions:{type:st.eyes,color:st.finder},
     cornersDotOptions:{type:st.pupils,color:st.finder},
@@ -267,7 +297,8 @@ function renderPreview() {
   contrastStatus(style);
   $('preview-title').textContent=item.label || ('QR '+selected);
   $('preview-id').textContent='QR / '+selected;
-  $('encoded-url').textContent=getURL(selected);
+  const payload=getURL(selected);
+  $('encoded-url').textContent=payload||'Ingresa una URL HTTPS';
   const preview=$('qr-preview');
   preview.replaceChildren();
   if(typeof window.QRCodeStyling!=='function'){
@@ -278,6 +309,7 @@ function renderPreview() {
     return;
   }
   try{
+    if(!payload||!validURL(payload))throw Error('Configura una URL HTTPS para generar el QR directo.');
     qr=new window.QRCodeStyling(qrOptions(item,selected));
     qr.append(preview);
     // qr-code-styling sets pixel width/height, but no viewBox. When CSS
@@ -321,12 +353,83 @@ function downloadJSON(){
 async function downloadQR(extension){
   if(!qr)return;
   if($('contrast-score').dataset.low==='true'){setMessage('Aumenta el contraste antes de exportar.','error');return}
-  const name='lab-qr-'+selected;
+  const name='lab-qr-'+selected+'-'+(record().mode==='direct'?'directo':'dinamico');
   try {
     await qr.download({name,extension});
     setMessage('Descargado '+name+'.'+extension+'. Comprueba la lectura antes de imprimir.', 'info');
   }catch(error){setMessage('Error al exportar: '+error.message,'error')}
 }
+
+async function downloadBackup(){
+  const item=structuredClone(record());
+  const id=selected;
+  if(typeof window.JSZip!=='function'){
+    setMessage('No se cargó el motor ZIP. Revisa la biblioteca local.', 'error');return;
+  }
+  if($('contrast-score').dataset.low==='true'){
+    setMessage('Corrige el contraste antes de respaldar.', 'error');return;
+  }
+  const modes=item.backupBoth?['direct','dynamic']:[item.mode];
+  if(modes.includes('direct')&&!validURL(item.url)){
+    setMessage('No es posible generar el QR directo sin URL HTTPS.', 'error');return;
+  }
+  const button=$('download-backup');button.disabled=true;
+  try{
+    const zip=new window.JSZip(),directory=zip.folder('qr-'+id);
+    const metadata={
+      schema:'lab-qr-backup-v1',id,label:item.label,selectedMode:item.mode,
+      backupBoth:item.backupBoth,createdAt:new Date().toISOString(),
+      urls:{direct:item.url,dynamic:getDynamicURL(id)},
+      style:asStyle(item.style),
+      engine:'qr-code-styling 1.5.0',canvasPx:960,marginPx:96,
+      errorCorrection:'H', qrEncoding:'byte',generator:'NGRR/Lab/qr',
+      warning:'Un código directo ya impreso no se puede actualizar remotamente. La variante dinámica depende de la URL de LAB.'
+    };
+    for(const mode of modes){
+      const instance=new window.QRCodeStyling(qrOptions(item,id,mode));
+      const name=mode==='direct'?'directo':'dinamico';
+      const svg=await instance.getRawData('svg');
+      const png=await instance.getRawData('png');
+      if(!svg||!png)throw Error('No se obtuvieron los archivos del modo '+name);
+      const svgText=await svg.text();
+      const adjusted=svgText.replace(/<svg\b([^>]*)>/,function(all,attributes){
+        return attributes.includes('viewBox=')?all:'<svg'+attributes+' viewBox="0 0 960 960">';
+      });
+      directory.file(name+'.svg',adjusted);
+      directory.file(name+'.png',await png.arrayBuffer());
+    }
+    directory.file('manifest.json',JSON.stringify(metadata,null,2)+'\n');
+    directory.file('info.txt',[
+      'LAB / QR - FICHA TECNICA',
+      'Identificador: '+id,
+      'Producto: '+item.label,
+      'Fecha de respaldo (UTC): '+metadata.createdAt,
+      'Modo seleccionado: '+(item.mode==='direct'?'DIRECTO':'DINAMICO'),
+      'Respaldo de ambos: '+(item.backupBoth?'SI':'NO'),
+      'URL directa: '+item.url,
+      'URL dinamica: '+getDynamicURL(id),
+      'Formatos: SVG, PNG',
+      'Tamaño PNG: 960 x 960 px',
+      'Margen: 96 px',
+      'Correccion de errores: H',
+      'Forma modulos: '+item.style.dots,
+      'Forma marcos: '+item.style.eyes,
+      'Forma centros: '+item.style.pupils,
+      'Tinta: '+item.style.foreground,
+      'Esquinas: '+item.style.finder,
+      'Fondo: '+item.style.background,
+      'Degradado: '+(item.style.gradient?'SI a '+item.style.gradientEnd:'NO'),
+      'Motor: qr-code-styling 1.5.0',
+      'ADVERTENCIA: El QR directo es inmutable una vez impreso. La version dinamica requiere que LAB siga accesible.',
+      ''
+    ].join('\n'));
+    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+    saveBlob(blob,'lab-qr-'+id+'-respaldo.zip');
+    setMessage('Respaldo descargado. Para conservarlo en GitHub publica destinos.json.', 'info');
+  }catch(e){setMessage('No se pudo crear el respaldo: '+e.message,'error')}
+  finally{button.disabled=false}
+}
+
 async function importJSON(file){
   if(!file)return;
   try{
@@ -351,6 +454,10 @@ function bind(){
   $('qr-label').addEventListener('input',e=>setField('label',e.target.value));
   $('qr-url').addEventListener('change',e=>setField('url',e.target.value));
   $('qr-active').addEventListener('change',e=>setField('active',e.target.checked));
+  for(const mode of QR_MODELS){
+    $('qr-mode-'+mode).addEventListener('change',e=>{if(e.target.checked)setField('mode',mode)});
+  }
+  $('backup-both').addEventListener('change',e=>setField('backupBoth',e.target.checked));
   for(const key of ['dots','eyes','pupils'])
     $(key).addEventListener('change',e=>setField(key,e.target.value));
   for(const key of COLOR_FIELDS)
@@ -362,6 +469,7 @@ function bind(){
   });
   $('download-svg').addEventListener('click',()=>downloadQR('svg'));
   $('download-png').addEventListener('click',()=>downloadQR('png'));
+  $('download-backup').addEventListener('click',downloadBackup);
   $('download-json').addEventListener('click',downloadJSON);
   $('import-json').addEventListener('change',e=>{importJSON(e.target.files?.[0]);e.target.value=''});
   $('reset-draft').addEventListener('click',resetDraft);

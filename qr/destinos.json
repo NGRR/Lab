@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "destinations": {
     "01": {
       "label": "Otrapersona — disco 01",
@@ -15,7 +15,9 @@
         "background": "#fffaf1",
         "gradient": false,
         "gradientEnd": "#235965"
-      }
+      },
+      "mode": "dynamic",
+      "backupBoth": true
     }
   }
 }

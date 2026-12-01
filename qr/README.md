@@ -1,4 +1,4 @@
-# LAB / QR — gestor de múltiples códigos estilizados
+# LAB / QR — gestor de códigos directos y dinámicos
 
 Gestor editorial experimental para varios QR, con URL estable por identificador y destino editable en `qr/destinos.json`. El panel puede diseñar y guardar borradores locales y exportarlos como JSON; no escribe en GitHub desde el navegador para evitar gestionar tokens.
 
@@ -26,3 +26,12 @@ El panel alerta de bajo contraste entre módulos y fondo; no supone una certific
 ## Independencia de infraestructura
 
 Este proyecto se aloja en GitHub Pages. Cambiar el destino de un QR sí es posible; cambiar **su URL impresa** no. Si desaparece `ngrr.github.io`, los ejemplares que lleven esa dirección dejan de funcionar. Para una edición definitiva de larga duración, utilizar primero un dominio propio.
+
+## Modo directo y dinámico
+
+- **Directo:** el QR contiene la URL final `destinations[id].url`. No depende de la redirección LAB, pero una impresión no se puede recodificar si cambia el destino.
+- **Dinámico:** el QR contiene la URL `https://ngrr.github.io/Lab/qr/01/` para el ID 01 o `https://ngrr.github.io/Lab/qr/r/?id=NN` para los siguientes. El gestor consulta `destinos.json` y redirige. Requiere que este origen siga disponible.
+- Campo `mode`: `direct` o `dynamic`. Campo `backupBoth`: booleano, activado de manera predeterminada. La vista previa y la descarga individual respetan el modo seleccionado.
+- El botón **Respaldar QR + ficha técnica (ZIP)** genera archivos `directo.svg/png`, `dinamico.svg/png` según `backupBoth`, además de `info.txt` y `manifest.json`. Este archivo descargado debe conservarse fuera de la aplicación.
+- Tras publicar el archivo JSON en GitHub, un flujo automático almacena las mismas variantes en `qr/backups/<ID>/` del repositorio, con ficha técnica y hashes de integridad. Git conserva versiones anteriores de esas copias en el historial. Se requiere que GitHub Actions tenga permiso `contents:write`.
+- **Importante:** cambiar el tipo de QR genera un *código diferente*. El respaldo no puede alterar una impresión anterior.

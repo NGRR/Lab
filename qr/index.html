@@ -76,6 +76,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}
 legend{padding:0;font-size:10px;color:var(--muted);letter-spacing:.12em;font-weight:700;margin-bottom:12px}
 .check-row{display:flex;align-items:center;gap:9px;font-size:12px;min-height:40px}
 .check-row input{accent-color:#171717;width:17px;height:17px}
+.mode-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mode-option{border:1px solid var(--line);background:#faf8f3;padding:10px;display:flex;align-items:flex-start;gap:8px;font-size:12px;border-radius:4px;cursor:pointer}.mode-option:has(input:checked){border-color:#252525;background:#fff}.mode-option input{accent-color:#171717;margin-top:2px}.mode-option span{display:grid;gap:4px}.mode-option small{font-size:10px;color:#625e56;font-weight:normal;line-height:1.35}
 .preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:17px}
 .preset{background:#faf8f2;border:1px solid var(--line);border-radius:5px;min-height:65px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:10px;color:#302d28;font-size:11px}
 .preset[data-selected=true]{border:2px solid #1b1b19;padding:9px;background:#fff}
@@ -110,6 +111,7 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding-top:19px;color:#
 }
 </style>
 <script src="./vendor/qr-code-styling-1.5.0.js" defer></script>
+<script src="./vendor/jszip-3.10.1.min.js" defer></script>
 <script src="./app.js" defer></script>
 </head>
 <body>
@@ -141,6 +143,7 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding-top:19px;color:#
    <button type="button" class="btn" id="download-svg">Descargar SVG</button>
    <button type="button" class="btn secondary" id="download-png">Descargar PNG</button>
   </div>
+  <button type="button" class="btn secondary" id="download-backup" style="width:100%;margin-top:9px">Respaldar QR + ficha técnica (ZIP)</button>
   <div class="preview-links"><a id="test-link" href="./01/" target="_blank" rel="noopener noreferrer">Probar destino ↗</a><button type="button" class="btn muted" id="copy-entry">Copiar URL</button></div>
   <div class="field" style="margin-top:17px"><span class="name">Contraste estimado: <strong id="contrast-score">—</strong></span><p class="note warning" id="contrast-warning" hidden>El diseño tiene contraste insuficiente. Ajusta los colores antes de exportar.</p></div>
   <p id="legacy-note" class="note">El QR 01 conserva la URL histórica <code>/qr/01/</code>. Cambiar su diseño no cambia su dirección.</p>
@@ -153,6 +156,14 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding-top:19px;color:#
    <div class="field"><label for="qr-label">Nombre del código</label><input id="qr-label" class="text-field" type="text" maxlength="100" placeholder="Disco / campaña / acceso"></div>
    <div class="field"><label for="qr-url">URL de destino HTTPS</label><input id="qr-url" class="text-field" type="url" inputmode="url" spellcheck="false" placeholder="https://..." autocomplete="url"></div>
    <div class="field"><label class="check-row" for="qr-active"><input id="qr-active" type="checkbox">Destino activo</label><p class="help">Desactivar un QR publicado impide su redirección; no modifica su imagen.</p></div>
+   <fieldset class="field"><legend>TIPO DE QR CODIFICADO</legend>
+      <div class="mode-options">
+        <label class="mode-option" for="qr-mode-direct"><input id="qr-mode-direct" type="radio" name="qr-mode" value="direct"><span><strong>Directo</strong><small>Codifica la URL final</small></span></label>
+        <label class="mode-option" for="qr-mode-dynamic"><input id="qr-mode-dynamic" type="radio" name="qr-mode" value="dynamic" checked><span><strong>Dinámico</strong><small>Codifica el acceso de LAB</small></span></label>
+      </div>
+      <p class="help" id="mode-description">El QR abre LAB / QR y consulta el destino vigente.</p>
+   </fieldset>
+   <div class="field"><label class="check-row" for="backup-both"><input id="backup-both" type="checkbox" checked>Guardar respaldo de las dos versiones</label><p class="help" id="backup-hint">Se archivarán ambas variantes (directo y dinámico) al publicar el JSON.</p></div>
    <p class="note warning" id="entry-warning" hidden></p>
 
    <div class="section-head">02 / ESTILOS PREDEFINIDOS <span id="preset-name">Editorial</span></div>
@@ -195,6 +206,7 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding-top:19px;color:#
    <div class="deploy">
       <div class="section-head">05 / GUARDAR Y PUBLICAR</div>
       <p id="publish-note">El diseño y los destinos se guardan localmente. Solo quedan públicos tras publicar destinos.json en GitHub.</p>
+      <p class="note"><strong>Respaldo persistente:</strong> al publicar <code>destinos.json</code>, GitHub guarda SVG, PNG, <code>info.txt</code> y <code>manifest.json</code> en <code>qr/backups/&lt;ID&gt;/</code>.</p>
       <div class="deploy-actions">
        <button class="btn" type="button" id="download-json">Descargar destinos.json</button>
        <button class="btn secondary" type="button" id="copy-json">Copiar JSON</button>
