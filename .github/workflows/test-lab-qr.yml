@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/test-lab-qr.yml'
+      - 'qr/tests/smoke.cjs'
+      - 'qr/app.js'
+      - 'qr/index.html'
+      - 'qr/destinos.json'
 permissions:
   contents: read
 jobs:
