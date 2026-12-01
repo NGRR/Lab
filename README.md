@@ -10,6 +10,7 @@ Cada proyecto vive en su propia carpeta, con documentación, dependencias y lím
 | --- | --- | --- | --- |
 | 001 | Album Player — reproductor web de disco continuo | Prototipo inicial | [Abrir carpeta](./experiments/album-player/) · [Documentación](./experiments/album-player/README.md) |
 | 002 | Rebelión en la granja — repaso interactivo (15 láminas, 15 años) | Publicado | [Abrir presentación](./experiments/rebelion-en-la-granja/) · [Documentación](./experiments/rebelion-en-la-granja/README.md) |
+| 004 | LAB / QR Studio — gestor de códigos QR directos y dinámicos, personalización y respaldos | Publicado | [Abrir gestor](https://ngrr.github.io/Lab/qr/) · [Documentación](./qr/README.md) |
 
 ## Publicación web
 
