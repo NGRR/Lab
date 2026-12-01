@@ -1,7 +1,7 @@
 LAB QR — INFORME TECNICO / RESGUARDO
 ID: 01
 Producto: Otrapersona — disco 01
-Fecha UTC: 2026-12-01T17:54:40.882Z
+Fecha UTC: 2026-12-01T19:06:38.109Z
 Revision: 093a6b9968d0b1a5
 Modo seleccionado: dynamic
 Guardar ambas modalidades: SI
@@ -19,9 +19,9 @@ Esquinas: #171717
 Fondo: #fffaf1
 Degradado: NO
 Archivos SHA256:
- - directo.svg: 9cb74489478d4dc0772253bf39bd21bf37c5649514f84132596574eb2f429cef
+ - directo.svg: fd650c24fa78662e1db78d050da6a13a9df57f4d6621857d5d063ff430e92933
  - directo.png: 68c9c0fd0cea410dbae95f41e711d5ad44d1b3a8de757624693df74db5cd7630
- - dinamico.svg: c37e7900cc5fff7cc2bf095e6a3a20db8fea87c78825b2a67b42f17206304b93
+ - dinamico.svg: 31ea1020b460949c14864675a523cfb7d74de216ad716f2b402baf0cd85f5ad7
  - dinamico.png: a17ee8f341647f9f06a44664e8f14aeeceb22c0fe2e823fd690acac1df5e63b9
 La informacion del QR impreso no se puede modificar.
 
