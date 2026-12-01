@@ -49,7 +49,31 @@ try {
     const decoded=jsQR(new Uint8ClampedArray(raw.data),raw.info.width,raw.info.height);
     assert.equal(decoded?.data,expected, 'QR did not scan: '+preset);
     console.log('Decoded',preset,decoded.data);
+    const viewportSvg=await page.locator('#qr-preview svg').evaluate(el=>({
+      viewBox:el.getAttribute('viewBox'),
+      clientWidth:el.getBoundingClientRect().width,
+      clientHeight:el.getBoundingClientRect().height
+    }));
+    assert.equal(viewportSvg.viewBox,'0 0 960 960','SVG responsive viewBox missing: '+preset);
+    assert.ok(Math.abs(viewportSvg.clientWidth-viewportSvg.clientHeight)<1,'SVG aspect ratio changed: '+preset);
+    const rendered=await page.locator('#qr-preview').screenshot();
+    const renderedRaw=await sharp(rendered).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    const renderedDecoded=jsQR(new Uint8ClampedArray(renderedRaw.data),renderedRaw.info.width,renderedRaw.info.height);
+    assert.equal(renderedDecoded?.data,expected,'Visible QR was clipped or unreadable: '+preset);
+    console.log('Decoded visible QR',preset,renderedDecoded.data);
   }
+  await page.setViewportSize({width:390,height:844});
+  for(const preset of ['editorial','ocre','celeste']){
+    await page.locator('[data-preset="'+preset+'"]').click();
+    await page.waitForTimeout(400);
+    const screenshot=await page.locator('#qr-preview').screenshot();
+    const rawMobile=await sharp(screenshot).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    const decodedMobile=jsQR(new Uint8ClampedArray(rawMobile.data),rawMobile.info.width,rawMobile.info.height);
+    assert.equal(decodedMobile?.data,expected,'Visible QR unreadable on mobile: '+preset);
+    console.log('Decoded mobile QR',preset,decodedMobile.data);
+  }
+  await page.locator('[data-preset="bicolor"]').click();
+  await page.waitForTimeout(350);
   for (const ext of ['svg','png']) {
     const exportEvent=page.waitForEvent('download');
     await page.locator('#download-'+ext).click();

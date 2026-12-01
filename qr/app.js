@@ -280,6 +280,15 @@ function renderPreview() {
   try{
     qr=new window.QRCodeStyling(qrOptions(item,selected));
     qr.append(preview);
+    // qr-code-styling sets pixel width/height, but no viewBox. When CSS
+    // scales the SVG viewport, the 960-unit drawing otherwise gets clipped.
+    const svg = preview.querySelector('svg');
+    if (svg && !svg.hasAttribute('viewBox')) {
+      const width = Number(svg.getAttribute('width')) || 960;
+      const height = Number(svg.getAttribute('height')) || 960;
+      svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    }
     $('print-note').textContent='QR real · corrección H · margen de seguridad de 4 módulos o más · SVG/PNG';
   }catch(error){
     qr=null;
