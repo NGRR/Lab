@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f0eee8">
+<title>LAB / QR — NGRR</title>
+<style>
+:root{color-scheme:light;font-family:Arial,Helvetica,sans-serif;color:#181818;background:#f0eee8}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1050px;padding:clamp(20px,5vw,54px);min-height:100dvh}
+header,footer{display:flex;justify-content:space-between;gap:16px;align-items:center;font-size:11px;letter-spacing:.14em;font-weight:600}
+header{border-bottom:1px solid #b1aca3;padding-bottom:22px}
+h1{font-size:clamp(53px,12vw,120px);font-weight:400;letter-spacing:-.085em;line-height:1;margin:45px 0 12px}
+.intro{color:#55534f;margin-bottom:44px;max-width:700px;line-height:1.5}
+.layout{display:grid;grid-template-columns:minmax(210px,350px) minmax(0,1fr);gap:clamp(30px,6vw,65px);align-items:start}
+.qr-panel{background:#fff;border:1px solid #d1ccc4;padding:clamp(15px,3vw,27px)}
+#qrSvg{width:100%;height:auto;aspect-ratio:1;display:block}
+.kicker{font-size:10px;letter-spacing:.17em;color:#6f6a62;font-weight:600}
+h2{font-weight:400;font-size:clamp(24px,4vw,38px);letter-spacing:-.04em;margin:8px 0 18px}
+.field{padding:16px 0;border-top:1px solid #b1aca3;overflow-wrap:anywhere}
+.field strong{display:block;font-size:11px;letter-spacing:.13em;font-weight:600;margin-bottom:7px}
+.field code{font-size:13px;word-break:break-all}
+.field a{color:#131313}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+button,.button{border:1px solid #171717;background:#171717;color:#fff;border-radius:4px;padding:13px 15px;min-height:44px;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.button.secondary,button.secondary{background:transparent;color:#171717}
+.info{font-size:12px;color:#615c56;line-height:1.6}
+.warning{border-left:3px solid #F28E3B;padding:12px 16px;background:#f7efe6;font-size:12px;line-height:1.6}
+footer{border-top:1px solid #b1aca3;margin-top:65px;padding-top:18px;color:#6f6a62}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.qr-panel{max-width:360px}h1{margin-top:40px}}
+</style>
+</head>
+<body>
+<header><span>NGRR / LAB</span><span>EXPERIMENTO 004 · QR</span></header>
+<h1>QR / 01</h1>
+<p class="intro">Un código impreso, un destino editable. La imagen QR siempre contiene la misma URL; su redirección se administra en un archivo JSON.</p>
+<div class="layout">
+  <div>
+    <div class="qr-panel"><svg id="qrSvg" viewBox="0 0 41 41" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR de prueba del disco 01"></svg></div>
+    <p class="kicker">NIVEL DE CORRECCIÓN Q · MARGEN DE 4 MÓDULOS</p>
+  </div>
+  <div>
+    <span class="kicker">OTRAPERSONA · DISCO 01</span>
+    <h2>Destino dinámico</h2>
+    <div class="field"><strong>URL QUE CODIFICA EL QR</strong><code id="source">https://ngrr.github.io/Lab/qr/01/</code></div>
+    <div class="field"><strong>DESTINO ACTUAL</strong><code id="target">Consultando…</code></div>
+    <div class="actions">
+      <button id="saveSvg">Descargar QR · SVG</button>
+      <button id="copyURL" class="secondary">Copiar dirección</button>
+      <a class="button secondary" href="./01/">Probar redirección</a>
+    </div>
+    <div class="field"><strong>EDITAR DESTINO</strong>
+      <p class="info">Modifica únicamente la propiedad <code>destinations.01.url</code> del archivo de configuración, o solicita el cambio desde ChatGPT usando la conexión de GitHub.</p>
+      <a href="https://github.com/NGRR/Lab/edit/main/qr/destinos.json">Editar destinos.json en GitHub</a>
+    </div>
+    <p class="warning"><strong>Prototipo / no imprimir todavía.</strong> Si desaparece GitHub Pages, una URL ya impresa de <code>ngrr.github.io</code> dejará de funcionar. La migración del código no modifica los QR físicos; para garantizar independencia necesitamos un dominio propio antes de imprimir.</p>
+    <p id="message" class="info" role="status"></p>
+  </div>
+</div>
+<footer><span>LAB / QR — SISTEMA ABIERTO</span><span>OTRAPERSONA</span></footer>
+<script>
+(()=>{
+const source='https://ngrr.github.io/Lab/qr/01/';
+const hex='00000000000,00000000000,00000000000,00000000000,01fd537a7f0,01048c59410,0174d40e5d0,0174906b5d0,0175e99c5d0,010534a7410,01fd55557f0,0000523e000,00fe5ee7310,016162f36d0,0164ab85160,016043f31e0,004f283c180,01b14f41e70,01554658d20,01029fcdd40,00a48444b10,008bd8ae6d0,015fe749360,00b0316fbc0,00477a493b0,01896c5c690,014577affa0,012a917a6e0,010e97a7f80,000130f3140,01fdf097560,010533131f0,0175641dfb0,0175d7c2950,0175055b6c0,0105ce49dc0,01fc0915ea0,00000000000,00000000000,00000000000,00000000000'.split(',');
+const matrix=hex.map(row=>BigInt('0x'+row).toString(2).padStart(41,'0'));
+if(matrix.length!==41||matrix.some(row=>row.length!==41))throw Error('Matriz QR no válida');
+let commands='';
+matrix.forEach((row,y)=>{
+  for(let x=0;x<41;){
+    if(row[x]!=='1'){x++;continue}
+    const first=x;while(x<41&&row[x]==='1')x++;
+    const width=x-first;commands+='M'+first+' '+y+'h'+width+'v1h-'+width+'z';
+  }
+});
+const xmlns='http://www.w3.org/2000/svg';
+const svg=document.getElementById('qrSvg');
+const background=document.createElementNS(xmlns,'rect');
+background.setAttribute('width','41');background.setAttribute('height','41');background.setAttribute('fill','#ffffff');
+const path=document.createElementNS(xmlns,'path');path.setAttribute('d',commands);path.setAttribute('fill','#111111');
+svg.append(background,path);
+const sourceSpan=document.getElementById('source');
+sourceSpan.textContent=source;
+document.getElementById('saveSvg').addEventListener('click',()=>{
+  const file='<svg xmlns="'+xmlns+'" viewBox="0 0 41 41" width="410" height="410"><rect width="41" height="41" fill="#ffffff"/><path d="'+commands+'" fill="#111111"/></svg>';
+  const url=URL.createObjectURL(new Blob([file],{type:'image/svg+xml;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='otrapersona-01-QR-prototipo.svg';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+document.getElementById('copyURL').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(source);document.getElementById('message').textContent='Dirección copiada.'}
+  catch{document.getElementById('message').textContent=source}
+});
+(async()=>{
+  try{
+    const resp=await fetch('./destinos.json?v='+Date.now(),{cache:'no-store'});
+    if(!resp.ok)throw Error('No disponible');
+    const data=await resp.json();
+    document.getElementById('target').textContent=data?.destinations?.['01']?.url||'No configurado';
+  }catch{document.getElementById('target').textContent='No disponible';}
+})();
+})();
+</script>
+</body></html>

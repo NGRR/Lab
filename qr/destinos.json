@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "destinations": {
+    "01": {
+      "label": "Otrapersona — disco 01",
+      "url": "https://otrapersona-cl.github.io/escucha/",
+      "active": true
+    }
+  }
+}

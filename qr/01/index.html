@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#101010">
+<title>Otrapersona · Disco 01</title>
+<style>
+:root{font:16px/1.6 Arial,Helvetica,sans-serif;background:#101010;color:#f2eee7;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;padding:32px 24px;min-height:100dvh;display:grid;place-items:center}
+main{max-width:440px;text-align:center}h1{font-weight:400;font-size:clamp(32px,7vw,52px);letter-spacing:-.055em;margin:0}
+small{font-size:11px;letter-spacing:.18em;color:#c9c2ae;text-transform:uppercase}
+p{color:#aaa69e}a{display:inline-block;color:#101010;background:#8fd0dd;padding:12px 24px;border-radius:6px;text-decoration:none}
+a[hidden]{display:none}a:focus-visible{outline:2px solid #f28e3b;outline-offset:3px}
+</style></head>
+<body>
+<main>
+<small>OTRAPERSONA · 01</small>
+<h1>otrapersona.</h1>
+<p id="status" role="status">Abriendo el disco…</p>
+<a id="destination" href="https://otrapersona-cl.github.io/escucha/" hidden>Ir al reproductor</a>
+<noscript>Se requiere JavaScript para consultar el destino actualizado. Abre directamente https://otrapersona-cl.github.io/escucha/</noscript>
+</main>
+<script>
+(async()=>{
+  const status=document.getElementById('status');
+  const link=document.getElementById('destination');
+  try {
+    const configURL=new URL('../destinos.json',location.href);
+    configURL.searchParams.set('v',String(Date.now()));
+    const response=await fetch(configURL.href,{cache:'no-store'});
+    if(!response.ok)throw new Error('No se pudo leer la configuración');
+    const data=await response.json();
+    const entry=data?.destinations?.['01'];
+    if(!entry?.active||typeof entry.url!=='string')throw new Error('El acceso está temporalmente desactivado');
+    const url=new URL(entry.url);
+    if(url.protocol!=='https:')throw new Error('Destino no permitido');
+    link.href=url.href;
+    link.hidden=false;
+    status.textContent='Redirigiendo a '+(entry.label||'Otrapersona')+'…';
+    location.replace(url.href);
+  } catch(err) {
+    status.textContent='No se pudo abrir el destino actualizado. Puedes utilizar el acceso directo:';
+    link.hidden=false;
+  }
+})();
+</script>
+</body></html>
