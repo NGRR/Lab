@@ -1,0 +1,22 @@
+name: LAB QR — prueba real de lectura y gestión
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/test-lab-qr.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar dependencias de verificación
+        run: |
+          npm install --no-save --no-package-lock --prefix /tmp/qr-qa playwright-core@1.56.1 jsqr@1.4.0 sharp@0.34.5
+          echo "NODE_PATH=/tmp/qr-qa/node_modules" >> "$GITHUB_ENV"
+          google-chrome --version
+      - name: Prueba con navegador y decodificación real de QR
+        run: node qr/tests/smoke.cjs
