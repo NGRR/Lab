@@ -2,8 +2,27 @@ const { chromium } = require('playwright-core');
 const jsQR = require('jsqr');
 const sharp = require('sharp');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
 
 (async()=>{
+const base=process.cwd();
+const server=http.createServer((req,res)=>{
+  try{
+    const pathURL=new URL(req.url,'http://127.0.0.1');
+    const rel=decodeURIComponent(pathURL.pathname).replace(/^\/Lab\//,'');
+    let file=path.resolve(base,rel);
+    if(!file.startsWith(base+path.sep)&&file!==base){res.writeHead(403);res.end();return}
+    if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');
+    if(!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return}
+    const type=file.endsWith('.html')?'text/html':file.endsWith('.js')?'text/javascript':file.endsWith('.json')?'application/json':'application/octet-stream';
+    res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});
+    fs.createReadStream(file).pipe(res);
+  }catch{res.writeHead(400);res.end()}
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const baseURL='http://127.0.0.1:'+server.address().port+'/Lab/qr/';
 const browser = await chromium.launch({
   headless:true,
   executablePath:'/usr/bin/google-chrome',
@@ -13,11 +32,11 @@ try {
   const page = await browser.newPage({viewport:{width:1280,height:1080},acceptDownloads:true});
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
-  const url='https://ngrr.github.io/Lab/qr/';
+  const url=baseURL;
   await page.goto(url,{waitUntil:'networkidle',timeout:30000});
   await page.locator('#qr-preview svg').waitFor({timeout:20000});
   assert.equal(await page.locator('#total-count').textContent(),'01');
-  const expected='https://ngrr.github.io/Lab/qr/01/';
+  const expected=baseURL+'01/';
   assert.equal((await page.locator('#encoded-url').textContent()).trim(),expected);
   for(const preset of ['editorial','tinta','ocre','celeste','carbon','bicolor']){
     await page.locator('[data-preset="'+preset+'"]').click();
@@ -38,7 +57,7 @@ try {
   await page.locator('#qr-url').press('Tab');
   await page.locator('#qr-active').check();
   assert.match(await page.locator('#draft-state').textContent(),/BORRADOR LOCAL/);
-  assert.equal((await page.locator('#encoded-url').textContent()).trim(),'https://ngrr.github.io/Lab/qr/r/?id=02');
+  assert.equal((await page.locator('#encoded-url').textContent()).trim(),baseURL+'r/?id=02');
   const downloadEvent = page.waitForEvent('download');
   await page.locator('#download-json').click();
   const download = await downloadEvent;
@@ -49,5 +68,5 @@ try {
   assert.equal(rawJSON.destinations['01'].style.preset,'bicolor');
   assert.equal(errors.length,0,errors.join('\n'));
   console.log('Multi-code draft, QR scan, and JSON export verified.');
-}finally{await browser.close();}
+}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(err=>{console.error(err);process.exit(1)});
